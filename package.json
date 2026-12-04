@@ -1,0 +1,61 @@
+{
+  "name": "pi-context-steward",
+  "version": "1.0.0",
+  "description": "Context awareness and cache-aware context management for the Pi coding agent: a persistent context meter, batched consolidation instead of most compactions, and pin-preserving summaries.",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-extension",
+    "pi-coding-agent",
+    "context-window",
+    "context-management",
+    "prompt-caching",
+    "compaction",
+    "llm",
+    "agent"
+  ],
+  "license": "MIT",
+  "author": "Deemkeen",
+  "homepage": "https://github.com/deemkeen/pi-context-steward#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deemkeen/pi-context-steward.git"
+  },
+  "bugs": {
+    "url": "https://github.com/deemkeen/pi-context-steward/issues"
+  },
+  "type": "module",
+  "files": [
+    "src",
+    "scripts",
+    "examples",
+    "context-steward.schema.json",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "image": "https://raw.githubusercontent.com/deemkeen/pi-context-steward/main/docs/results.png"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "analyze": "node scripts/analyze.mjs"
+  },
+  "engines": {
+    "node": ">=22.6"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-ai": "*",
+    "typebox": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.8.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}

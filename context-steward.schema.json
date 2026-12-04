@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pi-context-steward:config",
+  "title": "context-steward configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Path or URL of this schema (editor autocompletion)."
+    },
+    "mode": {
+      "$ref": "#/$defs/tunables/properties/mode"
+    },
+    "budget": {
+      "$ref": "#/$defs/tunables/properties/budget"
+    },
+    "softRatio": {
+      "$ref": "#/$defs/tunables/properties/softRatio"
+    },
+    "targetRatio": {
+      "$ref": "#/$defs/tunables/properties/targetRatio"
+    },
+    "minFreeRatio": {
+      "$ref": "#/$defs/tunables/properties/minFreeRatio"
+    },
+    "protectRecentResults": {
+      "$ref": "#/$defs/tunables/properties/protectRecentResults"
+    },
+    "protectTailRatio": {
+      "$ref": "#/$defs/tunables/properties/protectTailRatio"
+    },
+    "summaryModel": {
+      "$ref": "#/$defs/tunables/properties/summaryModel"
+    },
+    "elideInputs": {
+      "$ref": "#/$defs/tunables/properties/elideInputs"
+    },
+    "label": {
+      "type": "string",
+      "description": "Tags all metrics. Usually set per run with --steward-label instead."
+    },
+    "metricsPath": {
+      "type": "string",
+      "description": "Metrics file (JSONL). ~ is expanded."
+    },
+    "models": {
+      "type": "object",
+      "description": "Per-model overrides keyed by \"provider/id\".",
+      "additionalProperties": {
+        "$ref": "#/$defs/tunables"
+      }
+    }
+  },
+  "$defs": {
+    "tunables": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "auto",
+            "off",
+            "meter",
+            "net",
+            "full"
+          ],
+          "default": "auto",
+          "description": "auto (default): net, or meter below a 32k budget; off: metrics only; meter: meter only; net: meter + harness consolidation + pin-preserving compaction; full: net + context_prune/context_pin tools"
+        },
+        "budget": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Working budget in tokens. 0 or absent: follow Pi's compaction threshold if configured, else min(window, 128000)."
+        },
+        "softRatio": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 1,
+          "default": 0.85,
+          "description": "Consolidation starts at this share of the budget."
+        },
+        "targetRatio": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 1,
+          "default": 0.35,
+          "description": "Consolidation tries to get down to this share of the budget."
+        },
+        "minFreeRatio": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 1,
+          "default": 0.12,
+          "description": "A soft-limit consolidation that frees less than this share of the budget is skipped."
+        },
+        "protectRecentResults": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 6,
+          "description": "The newest N tool results are never pruned by the harness."
+        },
+        "protectTailRatio": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 1,
+          "default": 0.15,
+          "description": "Nothing in the newest share of the budget is pruned by the harness."
+        },
+        "summaryModel": {
+          "type": "string",
+          "pattern": "^[^/]+/.+$",
+          "description": "provider/id of the model that writes compaction summaries (default: current model)."
+        },
+        "elideInputs": {
+          "type": "boolean",
+          "default": true,
+          "description": "During consolidation, shorten large inputs (file contents passed to write/edit, long scripts) of successful tool calls to head + marker + tail. Files on disk are unaffected."
+        }
+      }
+    }
+  }
+}

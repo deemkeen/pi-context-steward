@@ -1,0 +1,9 @@
+{
+  "softRatio": 0.85,
+  "targetRatio": 0.35,
+  "models": {
+    "github-copilot/claude-opus-5.5": {
+      "budget": 300000
+    }
+  }
+}
