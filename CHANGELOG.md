@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.1] - 2026-12-04
+
+- README: comparison with related Pi packages ("How it compares").
+
 ## [1.0.0] - 2026-12-04
 
 First public release.

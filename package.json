@@ -1,6 +1,6 @@
 {
   "name": "pi-context-steward",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Context awareness and cache-aware context management for the Pi coding agent: a persistent context meter, batched consolidation instead of most compactions, and pin-preserving summaries.",
   "keywords": [
     "pi-package",
