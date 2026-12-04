@@ -22,6 +22,28 @@ In 11 runs of the same task with Claude Opus 5.5 at a 128k budget, the recommend
 
 Compared with plain Pi, the default setting cost **38% less**, finished **35% faster** and read **half as many files**. Every run reached the task goal. Run counts are small. The full study, including what it does *not* show, is in [docs/RESULTS.md](https://github.com/deemkeen/pi-context-steward/blob/main/docs/RESULTS.md).
 
+## How it compares
+
+Several Pi packages manage context. What sets this one apart:
+
+- **The model sees the meter, not just you.** Display packages show *you* how full the context is. This extension shows the *model*, in every tool result. With Opus 5.5 that alone changed behavior: it started writing findings to disk before a compaction could lose them. None of the packages below gives the model this signal.
+- **Consolidation without a model call.** Summarizing pruners send finished tool batches to a summarizer model, which costs extra requests and latency. Here, rule-based stubs replace stale and bulky results, and the originals go to disk. A consolidation took 0.02–0.4 s in the measured runs.
+- **Priced against the prompt cache.** Anthropic looks for cached prefixes only about 20 content blocks back, so any edit to older history makes the next request re-write the whole conversation. The planner estimates that cost, consolidates late and deep (85% → 35% of the budget, thresholds taken from measured runs) and skips a consolidation that would free too little to pay for it.
+- **More than tool output.** It also shortens large inputs of finished tool calls (file contents passed to `write`/`edit`, long scripts), keeps pinned facts verbatim through compaction, picks its mode per model, and handles model switches.
+
+| Package | Approach | Model call to prune | When history is rewritten | Model sees context vs. budget |
+|---|---|---|---|---|
+| **pi-context-steward** | Rule-based stubs and input shortening; originals on disk | **No** | **Rarely:** near the budget, only when it pays off | **Yes** |
+| [pi-context-prune](https://pi.dev/packages/pi-context-prune) | LLM summaries of finished tool batches; `context_tree_query` recovers originals | Yes (configurable summarizer) | Per batch; by default the model decides when | No |
+| [pi-condense](https://pi.dev/packages/pi-condense) | Builds on pi-context-prune; adds zero-LLM shortcuts (dedup, spill to file, chain compression) | Mostly | Once per finished unit of work | No |
+| [pi-context-pruning](https://pi.dev/packages/pi-context-pruning) | OpenCode-style: old tool outputs become markers | No | After every turn | No |
+| [pi-context-usage](https://pi.dev/packages/pi-context-usage), [pi-context-view](https://pi.dev/packages/pi-context-view) | Visualize context usage for you | – | Never | No |
+| [pi-cache-optimizer](https://pi.dev/packages/pi-cache-optimizer) | Raises the cache hit rate (stable prompt, cache keys) | – | Never | No |
+
+Packages that change compaction itself solve a different problem: they make compaction better or cheaper, while this extension aims to make it rare. Examples are [pi-vcc](https://pi.dev/packages/pi-vcc) (algorithmic, no LLM call), [pi-jev-compaction](https://pi.dev/packages/pi-jev-compaction) (keep/drop/truncate decisions), [pi-observational-memory](https://pi.dev/packages/pi-observational-memory) (memory prepared in the background) and [pi-early-compact](https://pi.dev/packages/pi-early-compact) (compacts early on 1M-window models).
+
+**When another package may suit you better:** pi-context-prune is more mature and widely used, and its LLM summaries usually keep more of a result than a rule-based stub. It also has a dedicated recovery tool; here the stub names a file that the model reads back with `read`.
+
 ---
 
 ## Contents
